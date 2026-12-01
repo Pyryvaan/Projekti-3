@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Film Archive - Movie Information App</title>
+
+<style>
+/* General styling */
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #191719; color: #eee; line-height: 1.5; }
+
+/* Navigation */
+header { background: #242124; padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #393438; }
+.logo { font-size: 23px; font-weight: bold; color: #ddd; letter-spacing: 1px; }
+.logo span { color: #ad5865; }
+header p { color: #aaa; font-size: 13px; }
+
+/* Introduction */
+.intro { background: #302a2d; padding: 50px 8%; border-bottom: 1px solid #393438; }
+.intro h1 { font-size: 34px; margin-bottom: 10px; }
+.intro h1 span { color: #bd727d; }
+.intro p { color: #c4bfc1; max-width: 550px; }
+
+/* Main content */
+main { max-width: 1200px; margin: 35px auto; padding: 0 25px; }
+
+/* Search section */
+.search-section { background: #252225; border: 1px solid #393438; border-radius: 6px; padding: 25px; margin-bottom: 35px; }
+.search-section h2 { font-size: 21px; margin-bottom: 5px; }
+.search-section p { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+.search-form { display: flex; gap: 12px; }
+input { background: #332f32; border: 1px solid #50494d; color: white; border-radius: 4px; padding: 12px; font-size: 14px; }
+input:focus { outline: 1px solid #bd727d; }
+#searchInput { flex: 1; min-width: 0; }
+#yearInput { width: 110px; }
+button { cursor: pointer; font-size: 14px; }
+.search-button { background: #914c58; color: white; border: none; padding: 12px 22px; border-radius: 4px; }
+.search-button:hover { background: #aa5b68; }
+
+/* Movie results */
+.results-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.results-heading h2 { font-size: 22px; border-left: 4px solid #ad5865; padding-left: 12px; }
+#movieCount { color: #aaa; font-size: 13px; }
+.movie-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px; }
+
+/* Movie cards */
+.movie-card { background: #252225; border: 1px solid #393438; border-radius: 5px; overflow: hidden; transition: border-color 0.2s; }
+.movie-card:hover { border-color: #ad5865; }
+.movie-card img { width: 100%; height: 265px; object-fit: cover; display: block; background: #332f32; }
+.movie-info { padding: 13px; }
+.movie-info h3 { font-size: 15px; margin-bottom: 7px; }
+.movie-info p { font-size: 13px; color: #aaa; margin-bottom: 5px; }
+.details-button { width: 100%; margin-top: 12px; padding: 9px; background: #393438; border: 1px solid #50494d; border-radius: 4px; color: white; }
+.details-button:hover { background: #914c58; }
+#statusMessage { color: #bbb; font-size: 14px; padding: 15px 0; }
+
+/* Details popup */
+.modal { display: none; position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #252225; border: 1px solid #50494d; border-radius: 6px; max-width: 600px; width: 100%; padding: 28px; position: relative; max-height: 85vh; overflow-y: auto; }
+.modal-content h2 { color: #bd727d; margin-bottom: 15px; }
+.modal-content p { color: #ccc; font-size: 14px; margin-bottom: 12px; }
+.modal-poster { width: 130px; border-radius: 4px; margin-bottom: 15px; }
+.close-button { position: absolute; right: 15px; top: 10px; background: none; border: none; color: white; font-size: 27px; }
+
+/* Footer */
+footer { background: #242124; border-top: 1px solid #393438; text-align: center; padding: 22px; color: #999; font-size: 12px; margin-top: 60px; }
+footer a { color: #bd727d; }
+
+/* Mobile styling */
+@media (max-width: 600px) {
+    header { flex-direction: column; gap: 5px; }
+    .intro { padding: 40px 7%; }
+    .intro h1 { font-size: 27px; }
+    .search-form { flex-direction: column; }
+    #yearInput { width: 100%; }
+    .movie-container { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .movie-card img { height: 220px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<header>
+    <div class="logo">FILM<span>ARCHIVE</span></div>
+    <p>Movie Information Database</p>
+</header>
+
+<!-- Introduction -->
+<section class="intro">
+    <h1>Explore the world of <span>film.</span></h1>
+    <p>Search for movies and discover information about their release dates, genres, ratings and descriptions.</p>
+</section>
+
+<main>
+
+<!-- Movie search -->
+<section class="search-section">
+    <h2>Movie search</h2>
+    <p>Enter a movie title to find information from the database.</p>
+
+    <form class="search-form" id="searchForm">
+        <input type="text" id="searchInput" placeholder="Enter movie title..." required minlength="2">
+        <input type="number" id="yearInput" placeholder="Year" min="1888" max="2100">
+        <button type="submit" class="search-button">Search</button>
+    </form>
+</section>
+
+<!-- Movie results -->
+<section>
+    <div class="results-heading">
+        <h2 id="sectionTitle">Popular movies</h2>
+        <span id="movieCount"></span>
+    </div>
+
+    <p id="statusMessage">Loading movies...</p>
+    <div id="movieContainer" class="movie-container"></div>
+</section>
+
+</main>
+
+<!-- Movie details popup -->
+<div class="modal" id="movieModal">
+    <div class="modal-content">
+        <button class="close-button" id="closeModal">&times;</button>
+        <div id="modalDetails"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>Film Archive | Student Project 2026</p>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>
+</footer>
+
+<script>
+"use strict";
+
+const API_KEY = "6d256a78cc95293daea7a07ec705107a";
+
+const API_URL = "https://api.themoviedb.org/3";
+const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+
+/* Select HTML elements */
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const yearInput = document.getElementById("yearInput");
+const movieContainer = document.getElementById("movieContainer");
+const statusMessage = document.getElementById("statusMessage");
+const movieCount = document.getElementById("movieCount");
+const movieModal = document.getElementById("movieModal");
+const modalDetails = document.getElementById("modalDetails");
+const closeModal = document.getElementById("closeModal");
+const sectionTitle = document.getElementById("sectionTitle");
+
+/* Store movie results */
+let movies = [];
+
+/* Fetch data from TMDB */
+async function tmdbRequest(endpoint, parameters = {}) {
+    const query = new URLSearchParams({
+        api_key: API_KEY,
+        ...parameters
+    });
+
+    const response = await fetch(`${API_URL}${endpoint}?${query}`);
+
+    if (!response.ok) {
+        throw new Error("API request failed: " + response.status);
+    }
+
+    return await response.json();
+}
+
+/* Load popular movies when website opens */
+async function loadPopularMovies() {
+    try {
+        statusMessage.textContent = "Loading popular movies...";
+
+        const data = await tmdbRequest("/movie/popular", {
+            language: "en-US",
+            page: "1"
+        });
+
+        movies = data.results;
+        displayMovies(movies);
+
+    } catch (error) {
+        statusMessage.textContent = "Could not load movies: " + error.message;
+        console.error(error);
+    }
+}
+
+/* Search movies */
+async function fetchMovies(searchText, year) {
+    try {
+        statusMessage.textContent = "Searching for movies...";
+        movieContainer.replaceChildren();
+        movieCount.textContent = "";
+        sectionTitle.textContent = "Search results";
+
+        const parameters = {
+            query: searchText,
+            language: "en-US",
+            page: "1",
+            include_adult: "false"
+        };
+
+        if (year) {
+            parameters.primary_release_year = year;
+        }
+
+        // Send AJAX request to TMDB
+        const data = await tmdbRequest("/search/movie", parameters);
+
+        // Save results into variable
+        movies = data.results;
+
+        // Display results
+        displayMovies(movies);
+
+    } catch (error) {
+        statusMessage.textContent = "Could not load movies: " + error.message;
+        movieCount.textContent = "";
+        console.error(error);
+    }
+}
+
+/* Display movie cards */
+function displayMovies(movieArray) {
+    movieContainer.replaceChildren();
+
+    if (!movieArray || movieArray.length === 0) {
+        statusMessage.textContent = "No movies found.";
+        movieCount.textContent = "";
+        return;
+    }
+
+    statusMessage.textContent = "Movies loaded successfully.";
+    movieCount.textContent = movieArray.length + " movies found";
+
+    // Create a card for every movie
+    movieArray.forEach(movie => {
+        const card = document.createElement("article");
+        card.className = "movie-card";
+
+        // Movie poster
+        const poster = document.createElement("img");
+        poster.alt = movie.title + " poster";
+        poster.loading = "lazy";
+
+        if (movie.poster_path) {
+            poster.src = IMAGE_URL + movie.poster_path;
+        } else {
+            poster.alt = "Poster unavailable";
+        }
+
+        poster.addEventListener("error", function() {
+            poster.removeAttribute("src");
+            poster.alt = "Poster unavailable";
+        });
+
+        // Movie information
+        const info = document.createElement("div");
+        info.className = "movie-info";
+
+        const title = document.createElement("h3");
+        title.textContent = movie.title;
+
+        const year = document.createElement("p");
+        year.textContent = "Release year: " + (movie.release_date || "Unknown").slice(0, 4);
+
+        const rating = document.createElement("p");
+        rating.textContent = "TMDB rating: " + (movie.vote_average ? movie.vote_average.toFixed(1) + "/10" : "N/A");
+
+        // Details button
+        const button = document.createElement("button");
+        button.textContent = "View details";
+        button.className = "details-button";
+
+        // Add event dynamically
+        button.addEventListener("click", function() {
+            loadMovieDetails(movie.id);
+        });
+
+        info.append(title, year, rating, button);
+        card.append(poster, info);
+        movieContainer.appendChild(card);
+    });
+}
+
+/* Load movie details */
+async function loadMovieDetails(movieID) {
+    try {
+        movieModal.style.display = "flex";
+        modalDetails.textContent = "Loading movie details...";
+
+        const movie = await tmdbRequest(`/movie/${movieID}`, {
+            language: "en-US"
+        });
+
+        modalDetails.replaceChildren();
+
+        // Movie poster
+        if (movie.poster_path) {
+            const poster = document.createElement("img");
+            poster.src = IMAGE_URL + movie.poster_path;
+            poster.alt = movie.title + " poster";
+            poster.className = "modal-poster";
+            modalDetails.appendChild(poster);
+        }
+
+        // Movie title
+        const title = document.createElement("h2");
+        title.textContent = movie.title;
+
+        // Release date
+        const year = document.createElement("p");
+        year.textContent = "Release date: " + (movie.release_date || "Unknown");
+
+        // Genres
+        const genre = document.createElement("p");
+        genre.textContent = "Genre: " + movie.genres.map(item => item.name).join(", ");
+
+        // Runtime
+        const runtime = document.createElement("p");
+        runtime.textContent = "Runtime: " + (movie.runtime || "Unknown") + " minutes";
+
+        // Rating
+        const rating = document.createElement("p");
+        rating.textContent = "TMDB rating: " + (movie.vote_average ? movie.vote_average.toFixed(1) + "/10" : "N/A");
+
+        // Description
+        const overview = document.createElement("p");
+        overview.textContent = "Overview: " + (movie.overview || "No description available.");
+
+        modalDetails.append(title, year, genre, runtime, rating, overview);
+
+    } catch (error) {
+        modalDetails.textContent = "Could not load details: " + error.message;
+    }
+}
+
+/* Search form event */
+searchForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const searchText = searchInput.value.trim();
+    const year = yearInput.value.trim();
+
+    if (searchText.length < 2) {
+        statusMessage.textContent = "Please enter at least two characters.";
+        return;
+    }
+
+    fetchMovies(searchText, year);
+});
+
+/* Close popup */
+closeModal.addEventListener("click", function() {
+    movieModal.style.display = "none";
+});
+
+/* Close popup by clicking outside */
+movieModal.addEventListener("click", function(event) {
+    if (event.target === movieModal) {
+        movieModal.style.display = "none";
+    }
+});
+
+/* Close popup with Escape key */
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        movieModal.style.display = "none";
+    }
+});
+
+/* Load popular movies when page starts */
+loadPopularMovies();
+
+</script>
+
+</body>
+</html>
