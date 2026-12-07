@@ -1,0 +1,851 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Film Archive - Movie Information App</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* General styling */
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #191719; color: #eee; line-height: 1.5; }
+
+/* Navigation */
+header { background: #242124; padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #393438; }
+.logo { font-size: 23px; font-weight: bold; color: #ddd; letter-spacing: 1px; }
+.logo span { color: #ad5865; }
+header p { color: #aaa; font-size: 13px; }
+
+/* Introduction */
+.intro { background: #302a2d; padding: 50px 8%; border-bottom: 1px solid #393438; }
+.intro h1 { font-size: 34px; margin-bottom: 10px; }
+.intro h1 span { color: #bd727d; }
+.intro p { color: #c4bfc1; max-width: 550px; }
+
+/* Main content */
+main { max-width: 1200px; margin: 35px auto; padding: 0 25px; }
+
+/* Search section */
+.search-section { background: #252225; border: 1px solid #393438; border-radius: 6px; padding: 25px; margin-bottom: 35px; }
+.search-section h2 { font-size: 21px; margin-bottom: 5px; }
+.search-section p { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+.search-form { display: flex; gap: 12px; }
+input, select { background: #332f32; border: 1px solid #50494d; color: white; border-radius: 4px; padding: 12px; font-size: 14px; }
+input:focus, select:focus { outline: 1px solid #bd727d; }
+#searchInput { flex: 1; min-width: 0; }
+#yearInput { width: 110px; }
+#genreSelect { min-width: 135px; cursor: pointer; }
+button { cursor: pointer; font-size: 14px; }
+.search-button { background: #914c58; color: white; border: none; padding: 12px 22px; border-radius: 4px; }
+.search-button:hover { background: #aa5b68; }
+
+/* Movie results */
+.results-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.results-heading h2 { font-size: 22px; border-left: 4px solid #ad5865; padding-left: 12px; }
+#movieCount { color: #aaa; font-size: 13px; }
+.movie-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px; }
+
+/* Sorting */
+.sort-section { display: flex; align-items: center; gap: 10px; }
+.sort-section label { color: #aaa; font-size: 13px; }
+#sortSelect { cursor: pointer; }
+
+/* Movie cards */
+.movie-card { background: #252225; border: 1px solid #393438; border-radius: 5px; overflow: hidden; transition: border-color 0.2s; }
+.movie-card:hover { border-color: #ad5865; }
+.movie-card img { width: 100%; height: 265px; object-fit: cover; display: block; background: #332f32; }
+.movie-info { padding: 13px; }
+.movie-info h3 { font-size: 15px; margin-bottom: 7px; }
+.movie-info p { font-size: 13px; color: #aaa; margin-bottom: 5px; }
+.details-button { width: 100%; margin-top: 12px; padding: 9px; background: #393438; border: 1px solid #50494d; border-radius: 4px; color: white; }
+.details-button:hover { background: #914c58; }
+#statusMessage { color: #bbb; font-size: 14px; padding: 15px 0; }
+
+/* Movie comparison chart */
+.statistics-section { background: #252225; border: 1px solid #393438; border-radius: 6px; padding: 25px; margin-top: 45px; }
+.statistics-section h2 { font-size: 22px; border-left: 4px solid #ad5865; padding-left: 12px; margin-bottom: 8px; }
+.statistics-section p { color: #aaa; font-size: 13px; margin-bottom: 20px; }
+.chart-container { position: relative; width: 100%; height: 350px; }
+
+/* Details popup */
+.modal { display: none; position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #252225; border: 1px solid #50494d; border-radius: 6px; max-width: 650px; width: 100%; padding: 28px; position: relative; max-height: 85vh; overflow-y: auto; }
+.modal-content h2 { color: #bd727d; margin-bottom: 15px; }
+.modal-content p { color: #ccc; font-size: 14px; margin-bottom: 12px; }
+.modal-poster { width: 130px; border-radius: 4px; margin-bottom: 15px; }
+.close-button { position: absolute; right: 15px; top: 10px; background: none; border: none; color: white; font-size: 27px; }
+
+/* Individual review chart */
+.review-chart-section { margin-top: 25px; border-top: 1px solid #50494d; padding-top: 20px; }
+.review-chart-section h3 { color: #bd727d; font-size: 19px; margin-bottom: 8px; }
+.review-chart-section p { color: #aaa; font-size: 12px; }
+.review-chart-container { position: relative; width: 100%; height: 280px; margin-top: 15px; }
+
+/* Leading actors */
+.cast-section { margin-top: 25px; border-top: 1px solid #50494d; padding-top: 20px; }
+.cast-section h3 { color: #bd727d; margin-bottom: 15px; font-size: 19px; }
+.cast-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.actor-card { background: #332f32; border-radius: 5px; overflow: hidden; text-align: center; border: 1px solid #50494d; }
+.actor-card img, .actor-placeholder { width: 100%; height: 140px; }
+.actor-card img { object-fit: cover; display: block; }
+.actor-placeholder { display: flex; align-items: center; justify-content: center; background: #393438; color: #aaa; font-size: 12px; }
+.actor-card h4 { font-size: 12px; margin: 8px 4px 3px; }
+.actor-card p { font-size: 11px; color: #aaa; margin: 0 4px 8px; }
+
+/* Footer */
+footer { background: #242124; border-top: 1px solid #393438; text-align: center; padding: 22px; color: #999; font-size: 12px; margin-top: 60px; }
+footer a { color: #bd727d; }
+
+/* Mobile styling */
+@media (max-width: 600px) {
+    header { flex-direction: column; gap: 5px; }
+    .intro { padding: 40px 7%; }
+    .intro h1 { font-size: 27px; }
+    .search-form { flex-direction: column; }
+    #yearInput, #genreSelect { width: 100%; }
+    .movie-container { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .movie-card img { height: 220px; }
+    .cast-container { grid-template-columns: repeat(2, 1fr); }
+    .sort-section { width: 100%; justify-content: space-between; }
+    #sortSelect { flex: 1; }
+    .chart-container { height: 300px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<header>
+    <div class="logo">FILM<span>ARCHIVE</span></div>
+    <p>Movie Information Database</p>
+</header>
+
+<!-- Introduction -->
+<section class="intro">
+    <h1>Explore the world of <span>film.</span></h1>
+    <p>Search for movies and discover information about their release dates, genres, ratings and descriptions.</p>
+</section>
+
+<main>
+
+<!-- Movie search -->
+<section class="search-section">
+    <h2>Movie search</h2>
+    <p>Enter a movie title or filter movies by year and genre.</p>
+
+    <form class="search-form" id="searchForm">
+        <input type="text" id="searchInput" placeholder="Enter movie title..." minlength="2">
+        <input type="number" id="yearInput" placeholder="Year" min="1888" max="2100">
+        <select id="genreSelect">
+            <option value="">All genres</option>
+        </select>
+        <button type="submit" class="search-button">Search</button>
+    </form>
+</section>
+
+<!-- Movie results -->
+<section>
+    <div class="results-heading">
+        <h2 id="sectionTitle">Popular movies</h2>
+        <span id="movieCount"></span>
+
+        <div class="sort-section">
+            <label for="sortSelect">Sort by:</label>
+            <select id="sortSelect">
+                <option value="popularity">Most popular</option>
+                <option value="rating">Highest rated</option>
+                <option value="newest">Newest releases</option>
+                <option value="oldest">Oldest releases</option>
+                <option value="title">Title A-Z</option>
+            </select>
+        </div>
+    </div>
+
+    <p id="statusMessage">Loading movies...</p>
+    <div id="movieContainer" class="movie-container"></div>
+</section>
+
+<!-- Movie statistics -->
+<section class="statistics-section">
+    <h2>Movie Statistics</h2>
+    <p>Compare the TMDB ratings of movies in your current results, from highest to lowest.</p>
+    <div class="chart-container">
+        <canvas id="movieChart"></canvas>
+    </div>
+</section>
+
+</main>
+
+<!-- Movie details popup -->
+<div class="modal" id="movieModal">
+    <div class="modal-content">
+        <button class="close-button" id="closeModal">&times;</button>
+        <div id="modalDetails"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>Film Archive | Student Project 2026</p>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>
+</footer>
+
+<script>
+"use strict";
+
+const API_KEY = "6d256a78cc95293daea7a07ec705107a";
+const API_URL = "https://api.themoviedb.org/3";
+const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+const ACTOR_IMAGE_URL = "https://image.tmdb.org/t/p/w185";
+
+/* Select HTML elements */
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const yearInput = document.getElementById("yearInput");
+const genreSelect = document.getElementById("genreSelect");
+const movieContainer = document.getElementById("movieContainer");
+const statusMessage = document.getElementById("statusMessage");
+const movieCount = document.getElementById("movieCount");
+const movieModal = document.getElementById("movieModal");
+const modalDetails = document.getElementById("modalDetails");
+const closeModal = document.getElementById("closeModal");
+const sectionTitle = document.getElementById("sectionTitle");
+const sortSelect = document.getElementById("sortSelect");
+const movieChartCanvas = document.getElementById("movieChart");
+
+/* Store movie results and charts */
+let movies = [];
+let movieChart = null;
+let movieReviewChart = null;
+
+/* Fetch data from TMDB */
+async function tmdbRequest(endpoint, parameters = {}) {
+    const query = new URLSearchParams({
+        api_key: API_KEY,
+        ...parameters
+    });
+
+    const response = await fetch(`${API_URL}${endpoint}?${query}`);
+
+    if (!response.ok) {
+        throw new Error("API request failed: " + response.status);
+    }
+
+    return await response.json();
+}
+
+/* Load available movie genres */
+async function loadGenres() {
+    try {
+        const data = await tmdbRequest("/genre/movie/list", {
+            language: "en-US"
+        });
+
+        data.genres.forEach(genre => {
+            const option = document.createElement("option");
+            option.value = genre.id;
+            option.textContent = genre.name;
+            genreSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Could not load genres:", error);
+    }
+}
+
+/* Load popular movies when website opens */
+async function loadPopularMovies() {
+    try {
+        statusMessage.textContent = "Loading popular movies...";
+
+        const data = await tmdbRequest("/movie/popular", {
+            language: "en-US",
+            page: "1"
+        });
+
+        movies = data.results;
+        displayMovies(movies);
+
+    } catch (error) {
+        statusMessage.textContent = "Could not load movies: " + error.message;
+        console.error(error);
+    }
+}
+
+/* Search movies by title, year and genre */
+async function fetchMovies(searchText, year, genre) {
+    try {
+        statusMessage.textContent = "Searching for movies...";
+        movieContainer.replaceChildren();
+        movieCount.textContent = "";
+
+        let data;
+
+        if (searchText) {
+            // Search movies by title
+            const parameters = {
+                query: searchText,
+                language: "en-US",
+                page: "1",
+                include_adult: "false"
+            };
+
+            if (year) {
+                parameters.primary_release_year = year;
+            }
+
+            data = await tmdbRequest("/search/movie", parameters);
+
+        } else if (genre || year) {
+            // Discover movies by genre or year
+            const parameters = {
+                language: "en-US",
+                page: "1",
+                sort_by: "popularity.desc"
+            };
+
+            if (genre) parameters.with_genres = genre;
+            if (year) parameters.primary_release_year = year;
+
+            data = await tmdbRequest("/discover/movie", parameters);
+
+        } else {
+            // Load popular movies if no filters are selected
+            data = await tmdbRequest("/movie/popular", {
+                language: "en-US",
+                page: "1"
+            });
+        }
+
+        movies = data.results;
+
+        // Filter title search results by selected genre
+        if (searchText && genre) {
+            movies = movies.filter(movie =>
+                movie.genre_ids.includes(Number(genre))
+            );
+        }
+
+        sectionTitle.textContent = searchText
+            ? "Search results"
+            : genre || year
+                ? "Filtered movies"
+                : "Popular movies";
+
+        displayMovies(movies);
+
+    } catch (error) {
+        statusMessage.textContent = "Could not load movies: " + error.message;
+        movieCount.textContent = "";
+        console.error(error);
+    }
+}
+
+/* Sort movies */
+function sortMovies(movieArray) {
+    const sortedMovies = [...movieArray];
+
+    const sortFunctions = {
+        popularity: (a, b) => b.popularity - a.popularity,
+        rating: (a, b) => b.vote_average - a.vote_average,
+        newest: (a, b) => (b.release_date || "").localeCompare(a.release_date || ""),
+        oldest: (a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999"),
+        title: (a, b) => a.title.localeCompare(b.title)
+    };
+
+    sortedMovies.sort(sortFunctions[sortSelect.value] || sortFunctions.popularity);
+
+    return sortedMovies;
+}
+
+/* Display movie cards */
+function displayMovies(movieArray) {
+    movieContainer.replaceChildren();
+
+    if (!movieArray || movieArray.length === 0) {
+        statusMessage.textContent = "No movies found.";
+        movieCount.textContent = "";
+        updateMovieChart([]);
+        return;
+    }
+
+    statusMessage.textContent = "Movies loaded successfully.";
+    movieCount.textContent = movieArray.length + " movies found";
+
+    // Apply selected sorting
+    const sortedMovies = sortMovies(movieArray);
+
+    sortedMovies.forEach(movie => {
+        const card = document.createElement("article");
+        card.className = "movie-card";
+
+        // Movie poster
+        const poster = document.createElement("img");
+        poster.alt = movie.title + " poster";
+        poster.loading = "lazy";
+
+        if (movie.poster_path) {
+            poster.src = IMAGE_URL + movie.poster_path;
+        } else {
+            poster.alt = "Poster unavailable";
+        }
+
+        poster.addEventListener("error", () => {
+            poster.removeAttribute("src");
+            poster.alt = "Poster unavailable";
+        });
+
+        // Movie information
+        const info = document.createElement("div");
+        info.className = "movie-info";
+
+        const title = document.createElement("h3");
+        title.textContent = movie.title;
+
+        const year = document.createElement("p");
+        year.textContent = "Release year: " +
+            (movie.release_date || "Unknown").slice(0, 4);
+
+        const rating = document.createElement("p");
+        rating.textContent = "TMDB rating: " +
+            (movie.vote_average
+                ? movie.vote_average.toFixed(1) + "/10"
+                : "N/A");
+
+        // Details button
+        const button = document.createElement("button");
+        button.textContent = "View details";
+        button.className = "details-button";
+
+        button.addEventListener("click", () => {
+            loadMovieDetails(movie.id);
+        });
+
+        info.append(title, year, rating, button);
+        card.append(poster, info);
+        movieContainer.appendChild(card);
+    });
+
+    // Update chart using the displayed movies
+    updateMovieChart(sortedMovies);
+}
+
+/* Compare movie ratings in a chart */
+function updateMovieChart(movieArray) {
+    const chartMovies = [...movieArray]
+        .filter(movie => Number.isFinite(Number(movie.vote_average)))
+        .sort((a, b) => b.vote_average - a.vote_average)
+        .slice(0, 10);
+
+    if (movieChart) {
+        movieChart.destroy();
+    }
+
+    movieChart = new Chart(movieChartCanvas, {
+        type: "bar",
+        data: {
+            labels: chartMovies.map(movie => movie.title),
+            datasets: [{
+                label: "TMDB Rating",
+                data: chartMovies.map(movie => movie.vote_average),
+                backgroundColor: "#ad5865",
+                borderColor: "#bd727d",
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: "y",
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#eee"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 10,
+                    ticks: {
+                        color: "#aaa"
+                    },
+                    grid: {
+                        color: "#393438"
+                    },
+                    title: {
+                        display: true,
+                        text: "Rating out of 10",
+                        color: "#aaa"
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: "#eee"
+                    },
+                    grid: {
+                        color: "#393438"
+                    }
+                }
+            }
+        }
+    });
+}
+
+/* Load individual movie reviews */
+async function loadMovieReviews(movieID) {
+    const section = document.createElement("section");
+    section.className = "review-chart-section";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Individual Movie Review Ratings";
+
+    const description = document.createElement("p");
+    description.textContent =
+        "Distribution of star ratings from the reviews returned by TMDB.";
+
+    const message = document.createElement("p");
+    message.textContent = "Loading reviews...";
+
+    const chartContainer = document.createElement("div");
+    chartContainer.className = "review-chart-container";
+
+    const canvas = document.createElement("canvas");
+
+    chartContainer.appendChild(canvas);
+    section.append(heading, description, message, chartContainer);
+
+    modalDetails.appendChild(section);
+
+    try {
+        const data = await tmdbRequest(`/movie/${movieID}/reviews`, {
+            language: "en-US",
+            page: "1"
+        });
+
+        const reviews = data.results || [];
+
+        if (reviews.length === 0) {
+            message.textContent =
+                "No public reviews with star ratings are available for this movie.";
+            chartContainer.remove();
+            return;
+        }
+
+        // Count reviews by whole-star rating
+        const ratingCounts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+        let ratedReviews = 0;
+
+        reviews.forEach(review => {
+            const rating = review.author_details?.rating;
+
+            if (
+                typeof rating === "number" &&
+                Number.isFinite(rating) &&
+                rating >= 0 &&
+                rating <= 10
+            ) {
+                const star = Math.min(10, Math.max(1, Math.round(rating)));
+                ratingCounts[star - 1]++;
+                ratedReviews++;
+            }
+        });
+
+        if (ratedReviews === 0) {
+            message.textContent =
+                "The retrieved reviews do not contain numerical ratings.";
+            chartContainer.remove();
+            return;
+        }
+
+        message.textContent =
+            `${ratedReviews} rated reviews found on the retrieved review page.`;
+
+        // Destroy previous review chart
+        if (movieReviewChart) {
+            movieReviewChart.destroy();
+        }
+
+        movieReviewChart = new Chart(canvas, {
+            type: "bar",
+            data: {
+                labels: [
+                    "1 star", "2 stars", "3 stars", "4 stars",
+                    "5 stars", "6 stars", "7 stars", "8 stars",
+                    "9 stars", "10 stars"
+                ],
+                datasets: [{
+                    label: "Number of reviews",
+                    data: ratingCounts,
+                    backgroundColor: "#ad5865",
+                    borderColor: "#bd727d",
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#eee"
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#eee"
+                        },
+                        grid: {
+                            color: "#393438"
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#aaa",
+                            precision: 0
+                        },
+                        grid: {
+                            color: "#393438"
+                        },
+                        title: {
+                            display: true,
+                            text: "Number of reviews",
+                            color: "#aaa"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        message.textContent = "Could not load reviews.";
+        chartContainer.remove();
+        console.error("Review loading error:", error);
+    }
+}
+
+/* Load movie details and leading actors */
+async function loadMovieDetails(movieID) {
+    try {
+        movieModal.style.display = "flex";
+        modalDetails.textContent = "Loading movie details...";
+
+        // Fetch movie details and cast simultaneously
+        const [movie, credits] = await Promise.all([
+            tmdbRequest(`/movie/${movieID}`, {
+                language: "en-US"
+            }),
+            tmdbRequest(`/movie/${movieID}/credits`, {
+                language: "en-US"
+            })
+        ]);
+
+        modalDetails.replaceChildren();
+
+        // Movie poster
+        if (movie.poster_path) {
+            const poster = document.createElement("img");
+            poster.src = IMAGE_URL + movie.poster_path;
+            poster.alt = movie.title + " poster";
+            poster.className = "modal-poster";
+            modalDetails.appendChild(poster);
+        }
+
+        // Movie title
+        const title = document.createElement("h2");
+        title.textContent = movie.title;
+
+        // Movie information
+        const year = document.createElement("p");
+        year.textContent = "Release date: " +
+            (movie.release_date || "Unknown");
+
+        const genre = document.createElement("p");
+        genre.textContent = "Genre: " +
+            movie.genres.map(item => item.name).join(", ");
+
+        const runtime = document.createElement("p");
+        runtime.textContent = "Runtime: " +
+            (movie.runtime || "Unknown") + " minutes";
+
+        const rating = document.createElement("p");
+        rating.textContent = "TMDB rating: " +
+            (movie.vote_average
+                ? movie.vote_average.toFixed(1) + "/10"
+                : "N/A");
+
+        const overview = document.createElement("p");
+        overview.textContent = "Overview: " +
+            (movie.overview || "No description available.");
+
+        modalDetails.append(
+            title, year, genre, runtime, rating, overview
+        );
+
+        // Individual review chart
+        await loadMovieReviews(movieID);
+
+        // Leading cast section
+        const castSection = document.createElement("div");
+        castSection.className = "cast-section";
+
+        const castHeading = document.createElement("h3");
+        castHeading.textContent = "Leading Cast";
+
+        const castContainer = document.createElement("div");
+        castContainer.className = "cast-container";
+
+        const actors = (credits.cast || []).slice(0, 6);
+
+        if (actors.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "Cast information unavailable.";
+            castContainer.appendChild(message);
+        }
+
+        actors.forEach(actor => {
+            const actorCard = document.createElement("div");
+            actorCard.className = "actor-card";
+
+            // Actor photograph
+            if (actor.profile_path) {
+                const actorImage = document.createElement("img");
+                actorImage.src = ACTOR_IMAGE_URL + actor.profile_path;
+                actorImage.alt = actor.name;
+                actorImage.loading = "lazy";
+
+                actorImage.addEventListener("error", () => {
+                    const placeholder = document.createElement("div");
+                    placeholder.className = "actor-placeholder";
+                    placeholder.textContent = "Image unavailable";
+                    actorImage.replaceWith(placeholder);
+                });
+
+                actorCard.appendChild(actorImage);
+
+            } else {
+                const placeholder = document.createElement("div");
+                placeholder.className = "actor-placeholder";
+                placeholder.textContent = "No photo available";
+                actorCard.appendChild(placeholder);
+            }
+
+            // Actor name and character
+            const actorName = document.createElement("h4");
+            actorName.textContent = actor.name;
+
+            const character = document.createElement("p");
+            character.textContent =
+                actor.character || "Unknown character";
+
+            actorCard.append(actorName, character);
+            castContainer.appendChild(actorCard);
+        });
+
+        castSection.append(castHeading, castContainer);
+        modalDetails.appendChild(castSection);
+
+    } catch (error) {
+        modalDetails.textContent =
+            "Could not load movie details: " + error.message;
+
+        console.error(error);
+    }
+}
+
+/* Search form event */
+searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const searchText = searchInput.value.trim();
+    const year = yearInput.value.trim();
+    const genre = genreSelect.value;
+
+    if (searchText.length === 1) {
+        statusMessage.textContent =
+            "Please enter at least two characters.";
+        return;
+    }
+
+    if (!searchText && !year && !genre) {
+        statusMessage.textContent =
+            "Please enter a movie title or select a filter.";
+        return;
+    }
+
+    fetchMovies(searchText, year, genre);
+});
+
+/* Search automatically when genre changes */
+genreSelect.addEventListener("change", () => {
+    const searchText = searchInput.value.trim();
+    const year = yearInput.value.trim();
+    const genre = genreSelect.value;
+
+    if (searchText.length === 1) {
+        statusMessage.textContent =
+            "Please enter at least two characters.";
+        return;
+    }
+
+    fetchMovies(searchText, year, genre);
+});
+
+/* Update movie display when sorting changes */
+sortSelect.addEventListener("change", () => {
+    displayMovies(movies);
+});
+
+/* Close popup */
+closeModal.addEventListener("click", () => {
+    movieModal.style.display = "none";
+
+    if (movieReviewChart) {
+        movieReviewChart.destroy();
+        movieReviewChart = null;
+    }
+});
+
+/* Close popup by clicking outside */
+movieModal.addEventListener("click", event => {
+    if (event.target === movieModal) {
+        movieModal.style.display = "none";
+
+        if (movieReviewChart) {
+            movieReviewChart.destroy();
+            movieReviewChart = null;
+        }
+    }
+});
+
+/* Close popup with Escape key */
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        movieModal.style.display = "none";
+
+        if (movieReviewChart) {
+            movieReviewChart.destroy();
+            movieReviewChart = null;
+        }
+    }
+});
+
+/* Load genres and popular movies when page starts */
+loadGenres();
+loadPopularMovies();
+
+</script>
+</body>
+</html>
+
