@@ -23,7 +23,7 @@ The wireframe should show the main parts of the website, such as the header, sea
 
 Web links
 Published application: [GitHub Pages URL]
-GitHub repository: [GitHub repository URL]
+GitHub repository: https://github.com/Pyryvaan/Projekti-3
 Project video presentation: 
 
 About the application
