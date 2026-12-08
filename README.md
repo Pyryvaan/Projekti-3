@@ -22,7 +22,7 @@ Add an image of your original wireframe here.
 The wireframe should show the main parts of the website, such as the header, search section, movie cards and movie details.
 
 Web links
-Published application: [GitHub Pages URL]
+Published application: https://pyryvaan.github.io/Projekti-3/
 GitHub repository: https://github.com/Pyryvaan/Projekti-3
 Project video presentation: 
 
