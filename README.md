@@ -17,9 +17,8 @@ Filter movies by different genres.
 View more movie details, rating chart showing how reviews are distributed and view leading actors of the movie.
 Compare movie ratings in a chart below in order from highest to lowest.
 
-Add an image of your original wireframe here.
+<img width="1291" height="558" alt="image" src="https://github.com/user-attachments/assets/097649ff-a36a-4dd3-bc2b-3487339eb632" />
 
-The wireframe should show the main parts of the website, such as the header, search section, movie cards and movie details.
 
 Web links
 Published application: https://pyryvaan.github.io/Projekti-3/
