@@ -47,6 +47,7 @@ Scroll down to see the chart comparing movies by their ratings. Make sure you ha
 
 
 screenshots of the finished application.
+<img width="1582" height="916" alt="movie" src="https://github.com/user-attachments/assets/0d5eb3ab-255a-4779-a621-0fffc10e9d71" />
 
 Self assessment
 This was an individual project. I completed the design, coding and testing myself.
