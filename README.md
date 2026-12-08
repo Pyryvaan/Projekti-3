@@ -1,4 +1,4 @@
-Film Archive – Movie Information Website
+Film Archive - Movie Website
 
 Author: Pyry Kokkonen
 
