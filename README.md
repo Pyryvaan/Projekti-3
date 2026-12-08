@@ -19,7 +19,6 @@ Compare movie ratings in a chart below in order from highest to lowest.
 
 <img width="1291" height="558" alt="image" src="https://github.com/user-attachments/assets/097649ff-a36a-4dd3-bc2b-3487339eb632" />
 
-
 Web links
 Published application: https://pyryvaan.github.io/Projekti-3/
 GitHub repository: https://github.com/Pyryvaan/Projekti-3
@@ -44,8 +43,6 @@ How to use the application
 How to use Open the website. Browse popular movies or enter a movie title. Add a release year if needed. Click the Search. Click View details to see more information reviews and actors etc.
 Scroll down to see the chart comparing movies by their ratings. Make sure you have working internet connection.
 
-
-screenshots of the finished application.
 <img width="1582" height="916" alt="movie" src="https://github.com/user-attachments/assets/0d5eb3ab-255a-4779-a621-0fffc10e9d71" />
 
 Self assessment
