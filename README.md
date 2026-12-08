@@ -57,7 +57,7 @@ What was challenging?
 The review rating chart was challenging because not every review contains a numerical rating. I also had to make sure that the new features worked together with the existing code.
 
 What would I improve if I had more time?
-I would probably improve the design 
+I would make the website look better and improve the year filter so users could search movies from a specific period of time for example 1980–1989.
 
 What did I learn about HTML, CSS, JavaScript and DOM scripting?
 I improved my understanding of how HTML, CSS and JavaScript work together.
